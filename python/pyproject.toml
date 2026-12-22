@@ -3,7 +3,11 @@ name = "stridetok"
 version = "0.1.0"
 description = "Add your description here"
 requires-python = ">=3.12"
-dependencies = [ ]
+dependencies = [
+ "datasets>=5.2.0",
+ "tqdm>=4.70.2",
+ "transformers>=5.27.1",
+]
 
 [project.scripts]
 stride = "stridetok:stride"

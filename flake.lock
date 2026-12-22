@@ -1,5 +1,21 @@
 {
   "nodes": {
+    "boundlessbpe-src": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1759523923,
+        "narHash": "sha256-oApR1qF0A/SULxizbd9tolDNM++7ZWuRtNWQ0/5tRPM=",
+        "owner": "kensho-technologies",
+        "repo": "boundlessbpe",
+        "rev": "9c7ef2ebff09dfc000ce2c0cf5f7d32eaeb6ec86",
+        "type": "github"
+      },
+      "original": {
+        "owner": "kensho-technologies",
+        "repo": "boundlessbpe",
+        "type": "github"
+      }
+    },
     "nixpkgs": {
       "locked": {
         "lastModified": 1797460341,
@@ -64,6 +80,7 @@
     },
     "root": {
       "inputs": {
+        "boundlessbpe-src": "boundlessbpe-src",
         "nixpkgs": "nixpkgs",
         "pyproject-build-systems": "pyproject-build-systems",
         "pyproject-nix": "pyproject-nix",

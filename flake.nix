@@ -26,6 +26,10 @@
       url = "github:oxalica/rust-overlay";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    boundlessbpe-src = {
+      url = "github:kensho-technologies/boundlessbpe";
+      flake = false;
+    };
   };
 
   outputs =
@@ -35,6 +39,7 @@
       uv2nix,
       pyproject-build-systems,
       rust-overlay,
+      boundlessbpe-src,
       ...
     }:
     let
@@ -56,6 +61,22 @@
         let
           pkgs = nixpkgs.legacyPackages.${system};
           python = pkgs.python315;
+          boundlessbpeOverlay = final: prev: {
+            boundlessbpe = prev.buildPythonPackage {
+              pname = "boundlessbpe";
+              version = "0.1.0";
+              src = boundlessbpe-src;
+              format = "other";
+
+              dontBuild = true;
+              installPhase = ''
+                mkdir -p $out/${python.sitePackages}/boundlessbpe
+                cp -r *.py $out/${python.sitePackages}/boundlessbpe/
+                touch $out/${python.sitePackages}/boundlessbpe/__init__.py
+              '';
+            };
+          };
+
         in
         (pkgs.callPackage pyproject-nix.build.packages {
           inherit python;
@@ -64,6 +85,7 @@
             lib.composeManyExtensions [
               pyproject-build-systems.overlays.wheel
               overlay
+              boundlessbpeOverlay
             ]
           )
       );
@@ -79,7 +101,9 @@
             overlays = [ rust-overlay.overlays.default ];
           };
           pythonSet = pythonSets.${system}.overrideScope editableOverlay;
-          virtualenv = pythonSet.mkVirtualEnv "tok-dev-env" workspace.deps.all;
+          virtualenv = pythonSet.mkVirtualEnv "tok-dev-env" workspace.deps.default // {
+            boundlessbpe = [ ];
+          };
         in
         {
           default = pkgs.mkShell {
@@ -114,7 +138,9 @@
       );
 
       packages = forAllSystems (system: {
-        default = pythonSets.${system}.mkVirtualEnv "tok-env" workspace.deps.default;
+        default = pythonSets.${system}.mkVirtualEnv "tok-env" workspace.deps.default // {
+          boundlessbpe = [ ];
+        };
       });
     };
 }
